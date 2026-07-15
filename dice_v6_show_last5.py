@@ -1,0 +1,66 @@
+import tkinter as tk
+import random
+
+root = tk.Tk()
+root.title("Biased Dice")
+root.geometry("400x450")
+
+bias_enabled = tk.BooleanVar()
+biased_number = tk.IntVar(value=1)
+
+FILENAME = "dice_results.txt"
+
+def roll_dice():
+    if bias_enabled.get():
+        chosen = biased_number.get()
+        numbers = [1, 2, 3, 4, 5, 6]
+        weights = [50 if n == chosen else 10 for n in numbers]
+        result = random.choices(numbers, weights=weights, k=1)[0]
+    else:
+        result = random.randint(1, 6)
+
+    result_label.config(text=f"You rolled: {result}")
+
+    with open(FILENAME, "a") as file:
+        file.write(f"{result}\n")
+
+    update_history()   
+
+def update_history():
+    try:
+        with open(FILENAME, "r") as file:
+            lines = file.readlines()
+    except FileNotFoundError:
+        lines = []
+
+    last_five = lines[-5:]                     
+    last_five.reverse()                        
+    display_text = "".join(last_five) if last_five else "No rolls yet."
+    history_label.config(text=display_text)
+
+result_label = tk.Label(root, text="Click the button to roll!", font=("Arial", 14))
+result_label.pack(pady=20)
+
+bias_checkbox = tk.Checkbutton(root, text="Biased Dice", variable=bias_enabled, font=("Arial", 12))
+bias_checkbox.pack()
+
+choose_label = tk.Label(root, text="Choose Biased Value:", font=("Arial", 11))
+choose_label.pack(pady=(10, 0))
+
+radio_frame = tk.Frame(root)
+radio_frame.pack()
+for num in range(1, 7):
+    tk.Radiobutton(radio_frame, text=str(num), variable=biased_number, value=num).pack(side="left")
+
+roll_button = tk.Button(root, text="Roll Dice", command=roll_dice, font=("Arial", 12))
+roll_button.pack(pady=20)
+
+history_title = tk.Label(root, text="Last 5 rolls:", font=("Arial", 11, "bold"))
+history_title.pack()
+
+history_label = tk.Label(root, text="No rolls yet.", font=("Arial", 11), justify="left")
+history_label.pack(pady=5)
+
+update_history()  
+
+root.mainloop()
